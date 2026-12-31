@@ -1,0 +1,15 @@
+node_modules
+data
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+README-LIARA.md
+*.log
+*.rar
+*.zip
+*.db
+*.db-wal
+*.db-shm
+.DS_Store

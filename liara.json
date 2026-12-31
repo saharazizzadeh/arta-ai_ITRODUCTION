@@ -1,13 +1,23 @@
 {
-  "platform": "node",
   "port": 3000,
   "node": {
-    "version": "20"
+    "version": "24",
+    "timezone": "Asia/Tehran"
+  },
+  "build": {
+    "location": "iran"
   },
   "disks": [
     {
       "name": "data",
-      "mountTo": "/app/data"
+      "mountTo": "/data"
     }
-  ]
+  ],
+  "healthCheck": {
+    "command": "CMD node server.js --health",
+    "interval": 30,
+    "timeout": 15,
+    "retries": 3,
+    "startPeriod": 15
+  }
 }
