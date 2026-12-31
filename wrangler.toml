@@ -1,4 +1,4 @@
-name = "arta-ai-itroduction"
+name = "web"
 main = "src/worker.js"
 compatibility_date = "2025-05-01"
 
