@@ -882,13 +882,14 @@ export default {
       return jsonRes({ error: "not_found" }, 404);
     }
 
-    if (pathname === "/admin" || pathname === "/admin/") {
-      const assetRes = await env.ASSETS.fetch(new Request(new URL("/admin.html", req.url), req));
+    if (pathname === "/admin/") {
+      return Response.redirect(new URL("/admin", req.url).toString(), 302);
+    }
+
+    if (pathname === "/admin") {
+      const assetRes = await env.ASSETS.fetch(req);
       const headers = new Headers(assetRes.headers);
       headers.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(assetRes.body, { status: assetRes.status, headers });
     }
-
-    return env.ASSETS.fetch(req);
-  },
 };
