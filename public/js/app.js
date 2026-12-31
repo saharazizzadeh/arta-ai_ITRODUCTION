@@ -20,24 +20,6 @@
     return p;
   };
 
-  let sceneQueued = false;
-  function ensureScene() {
-    if (ARTA.scene) { ARTA.scene.start(); return; }
-    if (sceneQueued) return;
-    sceneQueued = true;
-    const boot = async () => {
-      try {
-        if (!window.THREE) await loadScript("vendor/three.min.js");
-        if (!ARTA.scene) await loadScript("js/scene.js");
-        if (document.getElementById("stage")) ARTA.scene?.start();
-      } catch {
-        sceneQueued = false;
-      }
-    };
-    if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 500 });
-    else setTimeout(boot, 120);
-  }
-
   async function ensureLang(code) {
     if (ARTA.i18n[code]) return code;
     try {
@@ -118,8 +100,7 @@ ${f.note} ${v.note}` : ""}`;
   }
 
   let shown = "";
-  async function render(force) {
-    lang = await ensureLang(lang);
+  function renderNow(force) {
     const id = location.hash.slice(1), view = ["chatbot", "about", "contact", "privacy", "account"].includes(id) ? id : "home", t = ARTA.fill(ARTA.i18n[lang], lang);
     if (force || view !== shown) {
       root.lang = lang; root.dir = t.dir; document.title = C.brand;
@@ -129,7 +110,7 @@ ${f.note} ${v.note}` : ""}`;
       if (view === "contact") mountContact(t);
       if (view === "privacy") mountPrivacy(t);
       if (view === "account") ARTA.account.mount(lang);
-      if (view === "home") ensureScene();
+      if (view === "home") ARTA.scene?.start();
       const nav = document.getElementById("nav"), menu = document.getElementById("menu");
       menu.onclick = () => menu.setAttribute("aria-expanded", nav.classList.toggle("open"));
       nav.onclick = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
@@ -139,6 +120,12 @@ ${f.note} ${v.note}` : ""}`;
     }
     if (view === "home" && id) id === "home" ? scrollTo(0, 0) : document.getElementById(id)?.scrollIntoView();
   }
+
+  function render(force) {
+    if (ARTA.i18n[lang]) { renderNow(force); return; }
+    ensureLang(lang).then(code => { lang = code; renderNow(force); });
+  }
+
   ARTA.blocks = 1789;
   addEventListener("hashchange", () => render());
   render(true);
