@@ -1,6 +1,6 @@
-name = "artaai-worker"
+name = "arta-ai-itroduction"
 main = "src/worker.js"
-compatibility_date = "2026-05-01"
+compatibility_date = "2025-05-01"
 
 [assets]
 directory = "./public"
@@ -10,7 +10,7 @@ run_worker_first = ["/api/*", "/sitemap.xml", "/admin", "/admin/"]
 [[d1_databases]]
 binding = "DB"
 database_name = "artaai-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "PUT_YOUR_REAL_D1_ID_HERE"
 
 [vars]
 RETENTION_DAYS = "90"
