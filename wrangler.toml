@@ -10,7 +10,7 @@ run_worker_first = ["/api/*", "/sitemap.xml", "/admin", "/admin/"]
 [[d1_databases]]
 binding = "DB"
 database_name = "artaai-db"
-database_id = "PUT_YOUR_REAL_D1_ID_HERE"
+database_id = "e3eb04e2-cfb0-4df6-b049-7cd330a3ec57"
 
 [vars]
 RETENTION_DAYS = "90"
