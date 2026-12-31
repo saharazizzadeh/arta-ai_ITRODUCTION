@@ -4,5 +4,6 @@
 .items li{background:var(--deep);border-radius:var(--r);padding:20px 24px;display:grid;gap:6px;overflow-wrap:anywhere}
 .items li.done{opacity:.6}.items b{font-size:19px}.items small{color:var(--soft);font-size:15px}
 .items div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.items bdi{justify-self:start}
-.items button{min-height:44px;border:0;border-radius:8px;background:var(--up);padding:4px 18px}
-.row{display:flex;flex-wrap:wrap;gap:12px}
+.items button{min-height:44px;border:0;border-radius:10px;background:var(--up);padding:8px 18px;font-weight:650}
+.items button:hover{background:#04767c}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}

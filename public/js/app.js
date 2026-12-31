@@ -7,18 +7,57 @@
   const num = x => x.toLocaleString(lang === "ar" ? "ar-EG" : lang);
   const brand = s => `<a class="logo" href="#home">${ARTA.logo(s)}<span>${C.brand}</span></a>`;
 
-  const header = (t, v) => `<header>${brand(38)}<nav id="nav"><a href="#services">${t.nav.services}</a><a href="#chatbot"${v === "chatbot" ? ' aria-current="page"' : ""}>${t.nav.chatbot}</a><a href="#about"${v === "about" ? ' aria-current="page"' : ""}>${t.nav.about}</a><a href="#faq">${t.nav.faq}</a><a href="#account"${v === "account" ? ' aria-current="page"' : ""}>${ARTA.account.nav(lang)}</a><a class="btn" href="#contact">${t.nav.contact}</a></nav>
-<select id="lang" aria-label="${t.nav.lang}">${Object.entries(C.langs).map(([k, n]) => `<option value="${k}"${k === lang ? " selected" : ""}>${n}</option>`).join("")}</select><button id="menu" aria-expanded="false" aria-controls="nav">${t.nav.menu}</button></header>`;
+  const loadedScripts = new Map();
+  const loadScript = src => {
+    if (loadedScripts.has(src)) return loadedScripts.get(src);
+    const p = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = () => res(); s.onerror = e => { loadedScripts.delete(src); rej(e); };
+      document.head.append(s);
+    });
+    loadedScripts.set(src, p);
+    return p;
+  };
+
+  let sceneQueued = false;
+  function ensureScene() {
+    if (ARTA.scene) { ARTA.scene.start(); return; }
+    if (sceneQueued) return;
+    sceneQueued = true;
+    const boot = async () => {
+      try {
+        if (!window.THREE) await loadScript("vendor/three.min.js");
+        if (!ARTA.scene) await loadScript("js/scene.js");
+        if (document.getElementById("stage")) ARTA.scene?.start();
+      } catch {
+        sceneQueued = false;
+      }
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 500 });
+    else setTimeout(boot, 120);
+  }
+
+  async function ensureLang(code) {
+    if (ARTA.i18n[code]) return code;
+    try {
+      await loadScript(`js/i18n/${code}.js`);
+      return ARTA.i18n[code] ? code : C.defaultLang;
+    } catch {
+      return C.defaultLang;
+    }
+  }
+
+  const header = (t, v) => `<header>${brand(34)}<nav id="nav"><a href="#services">${t.nav.services}</a><a href="#chatbot"${v === "chatbot" ? ' aria-current="page"' : ""}>${t.nav.chatbot}</a><a href="#about"${v === "about" ? ' aria-current="page"' : ""}>${t.nav.about}</a><a href="#faq">${t.nav.faq}</a><a href="#account"${v === "account" ? ' aria-current="page"' : ""}>${ARTA.account.nav(lang)}</a><a class="btn" href="#contact">${t.nav.contact}</a></nav>
+<select id="lang" aria-label="${t.nav.lang}">${Object.entries(C.langs).map(([k, n]) => `<option value="${k}"${k === lang ? " selected" : ""}>${n}</option>`).join("")}</select><button id="menu" type="button" aria-expanded="false" aria-controls="nav">${t.nav.menu}</button></header>`;
 
   // خط‌الرأس پله‌ای سبلان بالای فوتر
   const ridge = `<svg class="ridge" viewBox="0 0 96 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14${Array.from({ length: 96 }, (_, x) => { const g = (c, w, h) => h * Math.exp(-(((x - c) / w) ** 2)), y = 13 - Math.round(2 * (g(48, 9, 9) + g(66, 7, 5) + g(27, 10, 4) + g(88, 6, 2.5) + g(7, 6, 2))) / 2; return `V${y}H${x + 1}`; }).join("")}V14Z"/></svg>`;
 
-  // تا وقتی در config.js کمتر از دو عضو نوشته شده، این بخش نمایش داده نمی‌شود تا تیم یک‌نفره به نظر نرسد
   const team = t => C.team.length > 1 ? `<section class="band" id="team"><div class="head"><h2>${t.team.h}</h2></div><ul class="team">${C.team.map(m => `<li><h3>${m.name[lang] || m.name}</h3><p>${m.role[lang] || m.role}</p></li>`).join("")}</ul><p style="margin-top:20px"><a href="#about">${t.team.more}</a></p></section>` : "";
-  // پرسش‌ها از knowledge.js می‌آید، همان منبع چت‌بات
   const rows = on => ARTA.fill(ARTA.knowledge[lang], lang).filter(f => f.on === on).map(f => `<dt>${f.q}</dt><dd>${f.a}</dd>`).join("");
 
-  const home = t => `<main><section class="story" id="story"><div class="track"><div class="stage" id="stage">${ARTA.logo(320)}</div></div>
+  const home = t => `<main><section class="story" id="story"><div class="track"><div class="stage" id="stage">${ARTA.logo(280)}</div></div>
 <div class="panel"><h1>${t.hero.h}</h1><p>${t.hero.p}</p><div class="row"><a class="btn" href="#contact">${t.nav.contact}</a><a class="btn line" href="#chatbot">${t.hero.a}</a></div></div>
 ${t.steps.map(([h, p], i) => `<div class="panel step"${i ? "" : ' id="services"'}><div><h2>${h}</h2><p>${p}</p></div></div>`).join("")}</section>
 <section class="band"><div class="head"><h2>${t.fit.h}</h2><p>${t.fit.p}</p></div><ul class="fit">${t.fit.rows.map(([a, b, c]) => `<li><h3>${a}</h3><q>${b}</q><p>${c}</p></li>`).join("")}</ul></section>
@@ -47,7 +86,6 @@ ${team(t)}<section class="band"><div class="faq" id="faq"><h2>${t.faq.h}</h2><dl
 
   function mountContact(t) {
     const f = t.form, ids = ["f-name", "f-phone", "f-email", "f-biz", "f-note"], $ = i => document.getElementById(i), form = $("lead"), out = $("out");
-    // پیش‌نویس فقط تا بستن همین برگه می‌ماند
     const draft = v => { try { return v === undefined ? JSON.parse(sessionStorage.getItem("arta-draft")) || {} : sessionStorage.setItem("arta-draft", JSON.stringify(v)); } catch { return {}; } };
     try { localStorage.removeItem("arta-draft"); } catch {}
     const d = draft();
@@ -68,7 +106,11 @@ ${team(t)}<section class="band"><div class="faq" id="faq"><h2>${t.faq.h}</h2><dl
       }
       say.textContent = C.api.lead ? f.fail : f.ready;
       const pre = document.createElement("pre"), b = document.createElement("button");
-      pre.textContent = `${f.name}: ${v.name}\n${f.phone}: ${v.phone}\n${v.email ? `${f.email}: ${v.email}\n` : ""}${f.biz}: ${v.business}${v.note ? `\n${f.note} ${v.note}` : ""}`;
+      pre.textContent = `${f.name}: ${v.name}
+${f.phone}: ${v.phone}
+${v.email ? `${f.email}: ${v.email}
+` : ""}${f.biz}: ${v.business}${v.note ? `
+${f.note} ${v.note}` : ""}`;
       b.type = "button"; b.className = "btn line"; b.textContent = f.copy;
       b.onclick = async () => { try { await navigator.clipboard.writeText(pre.textContent); b.textContent = f.copied; } catch { getSelection().selectAllChildren(pre); } };
       out.replaceChildren(say, pre, b);
@@ -76,17 +118,18 @@ ${team(t)}<section class="band"><div class="faq" id="faq"><h2>${t.faq.h}</h2><dl
   }
 
   let shown = "";
-  function render(force) {
+  async function render(force) {
+    lang = await ensureLang(lang);
     const id = location.hash.slice(1), view = ["chatbot", "about", "contact", "privacy", "account"].includes(id) ? id : "home", t = ARTA.fill(ARTA.i18n[lang], lang);
     if (force || view !== shown) {
       root.lang = lang; root.dir = t.dir; document.title = C.brand;
       ARTA.scene?.stop();
-      app.innerHTML = header(t, view) + (view === "chatbot" ? ARTA.chat.html(t) : view === "about" ? about(t) : view === "contact" ? contact(t) : view === "privacy" ? privacy(t) : view === "account" ? ARTA.account.html(lang) : home(t)) + ridge + `<footer>${brand(32)}<p>${t.end.foot}</p><a href="#privacy">${t.privacy.link}</a></footer>`;
+      app.innerHTML = header(t, view) + (view === "chatbot" ? ARTA.chat.html(t) : view === "about" ? about(t) : view === "contact" ? contact(t) : view === "privacy" ? privacy(t) : view === "account" ? ARTA.account.html(lang) : home(t)) + ridge + `<footer>${brand(30)}<p>${t.end.foot}</p><a href="#privacy">${t.privacy.link}</a></footer>`;
       if (view === "chatbot") ARTA.chat.mount(t, lang, () => render(true));
       if (view === "contact") mountContact(t);
       if (view === "privacy") mountPrivacy(t);
       if (view === "account") ARTA.account.mount(lang);
-      if (view === "home") ARTA.scene?.start();
+      if (view === "home") ensureScene();
       const nav = document.getElementById("nav"), menu = document.getElementById("menu");
       menu.onclick = () => menu.setAttribute("aria-expanded", nav.classList.toggle("open"));
       nav.onclick = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", false); };
@@ -96,7 +139,7 @@ ${team(t)}<section class="band"><div class="faq" id="faq"><h2>${t.faq.h}</h2><dl
     }
     if (view === "home" && id) id === "home" ? scrollTo(0, 0) : document.getElementById(id)?.scrollIntoView();
   }
-  ARTA.blocks = 1789; // تعداد بلوک‌های صحنهٔ سه‌بعدی
+  ARTA.blocks = 1789;
   addEventListener("hashchange", () => render());
   render(true);
 }

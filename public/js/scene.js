@@ -73,12 +73,12 @@
 
   function build() {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const mobile = innerWidth < 760; renderer.shadowMap.enabled = !mobile; if (!mobile) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(36, 1, .1, 80); group = new THREE.Group(); scene.add(group);
     scene.add(new THREE.HemisphereLight("#e6fffb", "#0a5a5e", 1.9));
     const front = new THREE.DirectionalLight("#ffffff", 1.1); front.position.set(3, 3, 12); scene.add(front);
     const sun = new THREE.DirectionalLight("#fff4e6", 3.1); sun.position.set(-7, 10, 8); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 32 }); sun.shadow.normalBias = .04; scene.add(sun);
+    sun.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 32 }); sun.shadow.normalBias = .04; scene.add(sun);
     mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .55 }), N);
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     for (let i = 0; i < N; i++) mesh.setColorAt(i, SNOW);
@@ -136,7 +136,7 @@
     if (still && p === last) return;
     last = p; draw(smooth, t);
   }
-  function size() { W = stage.clientWidth || 1; H = stage.clientHeight || 1; renderer.setPixelRatio(Math.min(devicePixelRatio, W < 760 ? 1.6 : 2)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); last = -1; }
+  function size() { W = stage.clientWidth || 1; H = stage.clientHeight || 1; renderer.setPixelRatio(Math.min(devicePixelRatio, W < 760 ? 1.4 : 2)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); last = -1; }
 
   ARTA.scene = {
     start() {

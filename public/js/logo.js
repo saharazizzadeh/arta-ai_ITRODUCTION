@@ -1,4 +1,5 @@
-/* لوگو: حرف A و قلهٔ سبلان، با سه نقطهٔ «در حال نوشتن» به جای خط وسط */
+/* لوگو: پنجرهٔ قوسی ARTAAI با یک قاب روشن در شب */
 ARTA.logo = (size = 36) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
-<path d="M10 54 26.5 14.5Q32 4 37.5 14.5L54 54" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<g class="dots" fill="#ff4b33"><circle cx="22.6" cy="52" r="3.9"/><circle cx="32" cy="52" r="3.9"/><circle cx="41.4" cy="52" r="3.9"/></g></svg>`;
+<path fill="currentColor" d="M29.7 4A21.7 21.7 0 0 0 8 25.7V29.7H29.7ZM8 34.3H29.7V60H11.5A3.5 3.5 0 0 1 8 56.5ZM34.3 34.3H56V56.5A3.5 3.5 0 0 1 52.5 60H34.3Z"/>
+<path fill="#ff4b33" d="M34.3 4A21.7 21.7 0 0 1 56 25.7V29.7H34.3Z"/>
+</svg>`;

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>پنل تیم</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
-<link rel="icon" href="assets/logo-light.svg"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head>
+<link rel="icon" href="assets/logo-light.svg" type="image/svg+xml"><link rel="preload" href="fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"></head>
 <body><main class="band"><h1>پنل تیم</h1>
 <form class="lead" id="login"><label>رمز پنل<input id="token" type="password" required autocomplete="off" dir="ltr"></label><button class="btn">ورود</button></form><p id="msg" role="status"></p>
 <div id="panel" hidden><section><h2>درخواست‌های جلسه</h2><ul id="list" class="items"></ul></section>
 <section><h2>دانستنی‌های چت‌بات</h2><p>چت‌بات اطلاعات پایهٔ تیم را از قبل دارد. اینجا اطلاعات تازه اضافه کنید؛ اگر با اطلاعات پایه فرق داشت، همین متن ملاک است. این متن‌ها به بازدیدکننده گفته می‌شود، پس اطلاعات داخلی ننویسید.</p>
 <form class="lead" id="note"><label>عنوان<input id="n-title" required maxlength="120"></label><label>متن<textarea id="n-body" rows="6" required maxlength="30000"></textarea></label><div class="row"><button class="btn" id="n-save">افزودن</button><button class="btn line" type="button" id="n-cancel" hidden>انصراف</button></div></form>
 <ul id="notes" class="items"></ul></section>
-<section><h2>وضعیت امروز</h2><ul id="status" class="items"></ul></section></div></main><script src="js/admin.js"></script></body></html>
+<section><h2>وضعیت امروز</h2><ul id="status" class="items"></ul></section></div></main><script src="js/admin.js" defer></script></body></html>
