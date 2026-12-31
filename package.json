@@ -1,13 +1,15 @@
 {
-  "name": "artaai-web",
+  "name": "artaai-cloudflare",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --env-file=.env --watch server.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute artaai-db --remote --file=./migrations/0001_init.sql",
+    "db:init:local": "wrangler d1 execute artaai-db --local --file=./migrations/0001_init.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }

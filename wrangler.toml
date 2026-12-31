@@ -1,0 +1,23 @@
+name = "artaai-worker"
+main = "src/worker.js"
+compatibility_date = "2026-05-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/sitemap.xml", "/admin", "/admin/"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "artaai-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+RETENTION_DAYS = "90"
+FORM_DAILY_LIMIT = "50"
+SITE_URL = ""
+LIARA_AI_BASE_URL = ""
+LIARA_AI_MODEL = "openai/gpt-4o-mini"
+LIARA_AI_DAILY = "300"
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_DAILY = "300"

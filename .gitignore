@@ -1,10 +1,5 @@
 node_modules/
-data/
+.wrangler/
+.dev.vars
 .env
-.env.*
-!.env.example
-*.log
 *.db
-*.db-wal
-*.db-shm
-.DS_Store
